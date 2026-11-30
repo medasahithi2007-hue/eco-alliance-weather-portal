@@ -1,0 +1,159 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Weather App v2 | Sri Siddhartha School of Engineering, Tumkur</title>
+<style>
+:root{--bg:#f3f1ec;--panel:#fff;--ink:#17202a;--muted:#5d6975;--line:#dcd8cf;--accent:#0b6e6e;--bar:#e9b44c}
+@media (prefers-color-scheme:dark){:root{--bg:#10171d;--panel:#18222b;--ink:#eaf0f4;--muted:#9aabb8;--line:#2a3743;--accent:#5fd0c8;--bar:#e9b44c}}
+*{box-sizing:border-box;margin:0}
+body{background:var(--bg);color:var(--ink);font-family:Georgia,"Times New Roman",serif;min-height:100vh;padding:18px 14px;display:flex;flex-direction:column;align-items:center}
+main{width:100%;max-width:640px}
+h1{font-size:1.3rem;font-weight:700;margin-bottom:12px}
+.sans,button,input,.row,.hr,.grid,.chips{font-family:system-ui,"Segoe UI",sans-serif}
+form{display:flex;gap:8px}
+input{flex:1;min-width:0;padding:12px;border:1.5px solid var(--line);border-radius:8px;background:var(--panel);color:var(--ink);font-size:1rem}
+button{padding:11px 14px;border:1.5px solid var(--line);border-radius:8px;background:var(--panel);color:var(--ink);cursor:pointer;font-size:.9rem}
+button.go{background:var(--accent);border-color:var(--accent);color:#fff}
+:focus-visible{outline:3px solid var(--bar);outline-offset:2px}
+.chips{display:flex;gap:6px;flex-wrap:wrap;margin:10px 0 4px;min-height:8px}
+.chips button{padding:5px 10px;font-size:.8rem;border-radius:99px}
+#msg{padding:24px 0;text-align:center;color:var(--muted)}
+.hero{display:flex;justify-content:space-between;align-items:flex-end;gap:12px;padding:22px 0 14px;border-bottom:2px solid var(--ink)}
+.hero .place{font-size:1.1rem}
+.hero .when{font-family:system-ui,sans-serif;color:var(--muted);font-size:.85rem}
+.hero .big{font-size:5.5rem;line-height:.9;font-weight:400;letter-spacing:-3px}
+.hero .cond{text-align:right;font-size:1.05rem}
+.hero .cond i{font-style:normal;font-size:3rem;display:block}
+h2{font-size:.95rem;margin:20px 0 8px}
+.hr{display:flex;gap:6px;overflow-x:auto;padding-bottom:6px}
+.hr div{flex:0 0 62px;text-align:center;background:var(--panel);border:1px solid var(--line);border-radius:8px;padding:8px 2px;font-size:.82rem}
+.hr i{font-style:normal;font-size:1.4rem;display:block;margin:3px 0}
+.hr small{color:var(--accent)}
+.row{display:grid;grid-template-columns:62px 28px 34px 1fr 34px;gap:8px;align-items:center;padding:9px 0;border-bottom:1px solid var(--line);font-size:.9rem}
+.row .lo{color:var(--muted);text-align:right}
+.track{height:6px;border-radius:3px;background:var(--line);position:relative}
+.track span{position:absolute;top:0;bottom:0;border-radius:3px;background:var(--bar)}
+.grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(130px,1fr));gap:8px}
+.grid div{background:var(--panel);border:1px solid var(--line);border-radius:8px;padding:12px}
+.grid span{display:block;color:var(--muted);font-size:.8rem}
+.grid b{font-size:1.1rem;font-weight:600}
+footer{margin-top:auto;padding-top:26px;text-align:center;font-family:system-ui,sans-serif;font-size:.85rem;color:var(--muted)}
+footer strong{display:block;color:var(--ink);font-size:.95rem}
+footer ul{list-style:none;padding:0;display:flex;flex-wrap:wrap;gap:4px 14px;justify-content:center;margin-top:6px}
+@media (max-width:440px){.hero .big{font-size:4.2rem}}
+</style>
+</head>
+<body>
+<main>
+ <h1>Weather App</h1>
+ <form id="f">
+  <input id="q" type="text" placeholder="Search city" aria-label="City name" autocomplete="off">
+  <button class="go" type="submit">Search</button>
+  <button type="button" id="loc" title="Use my location" aria-label="Use my location">📍</button>
+  <button type="button" id="u">°F</button>
+ </form>
+ <div class="chips" id="chips"></div>
+ <div id="msg">Loading weather…</div>
+ <section id="out" hidden>
+  <div class="hero">
+   <div><div class="place" id="place"></div><div class="when" id="when"></div><div class="big" id="temp"></div></div>
+   <div class="cond"><i id="icon"></i><span id="desc"></span><div class="when" id="feel"></div></div>
+  </div>
+  <h2>Next 24 hours</h2>
+  <div class="hr" id="hr"></div>
+  <h2>7-day forecast</h2>
+  <div id="days"></div>
+  <h2>Details</h2>
+  <div class="grid" id="grid"></div>
+ </section>
+</main>
+<footer>
+ <strong>Sri Siddhartha School of Engineering, Tumkur</strong>
+ Developed by Team Members
+ <ul><li>Meda Sahithi</li><li>Nandhushree</li><li>Khalid Khan</li><li>Mohammed Taheer</li><li>Mohammed Tanveer</li></ul>
+</footer>
+
+<script>
+// Data: Open-Meteo (free, no API key)
+const W={0:["Clear sky","☀️"],1:["Mainly clear","🌤️"],2:["Partly cloudy","⛅"],3:["Overcast","☁️"],45:["Fog","🌫️"],48:["Fog","🌫️"],
+51:["Light drizzle","🌦️"],53:["Drizzle","🌦️"],55:["Heavy drizzle","🌧️"],61:["Light rain","🌧️"],63:["Rain","🌧️"],65:["Heavy rain","🌧️"],
+71:["Light snow","🌨️"],73:["Snow","🌨️"],75:["Heavy snow","❄️"],80:["Rain showers","🌦️"],81:["Rain showers","🌧️"],82:["Violent showers","🌧️"],
+95:["Thunderstorm","⛈️"],96:["Thunderstorm, hail","⛈️"],99:["Thunderstorm, hail","⛈️"]};
+const info=c=>W[c]||["Unknown","🌡️"];
+const $=id=>document.getElementById(id);
+let useF=false,last=null,recent=[];
+try{recent=JSON.parse(localStorage.getItem("recentCities")||"[]")}catch(e){}
+const cv=c=>Math.round(useF?c*9/5+32:c), U=()=>useF?"°F":"°C";
+const dir=d=>["N","NE","E","SE","S","SW","W","NW"][Math.round(d/45)%8];
+const hm=t=>new Date(t).toLocaleTimeString([],{hour:"numeric",minute:"2-digit"});
+const msg=t=>{$("msg").textContent=t;$("msg").hidden=!t};
+
+function chips(){
+  $("chips").innerHTML=recent.map(c=>`<button type="button" data-c="${c}">${c}</button>`).join("");
+  $("chips").querySelectorAll("button").forEach(b=>b.onclick=()=>search(b.dataset.c));
+}
+function remember(n){
+  recent=[n,...recent.filter(x=>x!==n)].slice(0,5);
+  try{localStorage.setItem("recentCities",JSON.stringify(recent))}catch(e){}
+  chips();
+}
+
+async function load(lat,lon,name,short){
+  msg("Loading weather…");
+  try{
+    const r=await fetch(`https://api.open-meteo.com/v1/forecast?latitude=${lat}&longitude=${lon}`+
+     `&current=temperature_2m,relative_humidity_2m,apparent_temperature,weather_code,wind_speed_10m,wind_direction_10m,surface_pressure`+
+     `&hourly=temperature_2m,weather_code,precipitation_probability`+
+     `&daily=weather_code,temperature_2m_max,temperature_2m_min,sunrise,sunset,uv_index_max,precipitation_probability_max`+
+     `&timezone=auto&forecast_days=7`);
+    if(!r.ok)throw 0;
+    last={d:await r.json(),name}; render(); if(short)remember(short);
+  }catch(e){msg("Could not load weather. Check your internet connection and try again.")}
+}
+
+function render(){
+  const {d,name}=last,c=d.current,[desc,icon]=info(c.weather_code),dl=d.daily;
+  $("place").textContent=name;
+  $("when").textContent=new Date(c.time).toLocaleString([],{weekday:"long",hour:"numeric",minute:"2-digit"});
+  $("temp").textContent=cv(c.temperature_2m)+"°";
+  $("icon").textContent=icon; $("desc").textContent=desc;
+  $("feel").textContent="Feels like "+cv(c.apparent_temperature)+U();
+  const s=d.hourly.time.findIndex(t=>t>=c.time.slice(0,13));
+  $("hr").innerHTML=d.hourly.time.slice(s,s+24).map((t,i)=>{const k=s+i;
+    return `<div>${new Date(t).toLocaleTimeString([],{hour:"numeric"})}<i>${info(d.hourly.weather_code[k])[1]}</i>${cv(d.hourly.temperature_2m[k])}°<br><small>${d.hourly.precipitation_probability[k]??0}%</small></div>`}).join("");
+  const mn=Math.min(...dl.temperature_2m_min),mx=Math.max(...dl.temperature_2m_max),rg=(mx-mn)||1;
+  $("days").innerHTML=dl.time.map((t,i)=>{
+    const l=(dl.temperature_2m_min[i]-mn)/rg*100,w=(dl.temperature_2m_max[i]-dl.temperature_2m_min[i])/rg*100;
+    return `<div class="row"><span>${i?new Date(t+"T00:00").toLocaleDateString([],{weekday:"short"}):"Today"}</span><span>${info(dl.weather_code[i])[1]}</span>
+    <span class="lo">${cv(dl.temperature_2m_min[i])}°</span><div class="track"><span style="left:${l}%;width:${Math.max(w,4)}%"></span></div><span>${cv(dl.temperature_2m_max[i])}°</span></div>`}).join("");
+  const g=[["Humidity",c.relative_humidity_2m+"%"],["Wind",Math.round(c.wind_speed_10m)+" km/h "+dir(c.wind_direction_10m)],
+   ["Pressure",Math.round(c.surface_pressure)+" hPa"],["UV index (max)",Math.round(dl.uv_index_max[0])],
+   ["Rain chance",(dl.precipitation_probability_max[0]??0)+"%"],["Sunrise",hm(dl.sunrise[0])],["Sunset",hm(dl.sunset[0])]];
+  $("grid").innerHTML=g.map(x=>`<div><span>${x[0]}</span><b>${x[1]}</b></div>`).join("");
+  $("u").textContent=useF?"°C":"°F";
+  $("out").hidden=false; msg("");
+}
+
+async function search(city){
+  msg("Searching…");
+  try{
+    const j=await (await fetch(`https://geocoding-api.open-meteo.com/v1/search?name=${encodeURIComponent(city)}&count=1`)).json();
+    if(!j.results){msg("City not found. Check the spelling and try again.");$("out").hidden=true;return}
+    const p=j.results[0];
+    load(p.latitude,p.longitude,[p.name,p.admin1,p.country].filter(Boolean).join(", "),p.name);
+  }catch(e){msg("Search failed. Check your internet connection and try again.")}
+}
+$("f").onsubmit=e=>{e.preventDefault();const v=$("q").value.trim();if(v)search(v)};
+$("u").onclick=()=>{useF=!useF;if(last)render()};
+$("loc").onclick=()=>{
+  if(!navigator.geolocation){msg("Location is not supported in this browser.");return}
+  msg("Finding your location…");
+  navigator.geolocation.getCurrentPosition(p=>load(p.coords.latitude,p.coords.longitude,"Your location"),
+   ()=>msg("Location access was denied. Search for a city instead."));
+};
+chips(); search("Tumkur");
+</script>
+</body>
+</html>
