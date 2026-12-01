@@ -1,0 +1,27 @@
+🌦️ Weather App
+
+Project Description
+
+The Weather App is a simple web-based application developed using HTML. It provides a user-friendly interface that allows users to search for weather information in different cities.
+
+Features
+
+1. Search weather by city name.
+2. Display temperature in Celsius.
+3. Show humidity percentage.
+4. Display wind speed.
+5. Show weather conditions such as sunny, cloudy, and rainy.
+6. Simple and attractive user interface.
+7. Easy to access and use.
+
+Technology Used
+
+- HTML (HyperText Markup Language)
+
+Objective
+
+The main objective of this project is to create a simple weather application using HTML to help users view weather-related information easily.
+
+Conclusion
+
+This project provides a basic weather application interface and helps in understanding HTML and webpage development.
